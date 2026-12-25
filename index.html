@@ -79,6 +79,13 @@
     --danger:#B54A43;
     --danger-bg:#C55149;
     --radius:18px;
+    /* Höhe des haftenden Abschluss-Balkens: Verlauf 30 + Button 48 + Rand 12 */
+    --savebar-h:90px;
+    /* Abstand zwischen den Blöcken im Heute-Screen. Die Vorlage setzt 14 px;
+       hier bewusst offener, weil der Screen abends mit einer Hand und halb
+       geschlossenen Augen bedient wird. Gruppen innerhalb einer Karte bleiben
+       bei 14, damit die Hierarchie sichtbar bleibt. */
+    --gap-today:18px;
     --safe-b:env(safe-area-inset-bottom, 0px);
     --safe-t:env(safe-area-inset-top, 0px);
     --hand:"Noteworthy","Bradley Hand","Segoe Print","Comic Sans MS",cursive;
@@ -135,10 +142,10 @@
   .screen{display:none;position:fixed;inset:0;overflow-y:auto;overflow-x:hidden;
     -webkit-overflow-scrolling:touch;overscroll-behavior:contain;
     padding:calc(var(--safe-t) + 20px) 16px calc(84px + var(--safe-b))}
-  #screen-today.checkin-open{padding-bottom:calc(150px + var(--safe-b))}
-  /* Zwischen Tagesstreifen und Eingabe liegt derselbe Abstand wie zwischen
-     zwei Karten – vorher stießen beide fast aneinander. */
-  #checkinForm,#checkinDone{margin-top:16px}
+  /* Solange der „Fertig"-Balken über der Tab-Bar hängt, gehört seine Höhe zum
+     Scrollraum: so kann jede Karte freigescrollt werden, nichts bleibt dauerhaft
+     dahinter liegen – auch nicht auf einem SE. */
+  #screen-today.checkin-open{padding-bottom:calc(60px + var(--savebar-h) + 16px + var(--safe-b))}
   .screen.active{display:block;animation:fadeUp .3s ease}
   @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){
@@ -293,11 +300,12 @@
   /* Skalen-Frage (Ampel) – beschriftet wie im Review: dieselbe Frage, dasselbe
      Muster. Die Farbflecken sind immer voll da; ausgewählt wird durch den Ring,
      nicht durch Abdunkeln der anderen. */
-  .scale-row{display:flex;align-items:center;gap:12px;padding:7px 0}
+  .scale-row{display:flex;align-items:center;gap:10px}
+  .scale-row + .scale-row{margin-top:6px}
   .scale-row .grow{flex:1}
   .scale-opts{display:flex;gap:8px}
-  .scale-btn{width:52px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0}
-  .scale-btn .swp{height:32px;display:flex;align-items:center;justify-content:center}
+  .scale-btn{width:52px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0}
+  .scale-btn .swp{height:30px;display:flex;align-items:center;justify-content:center}
   .scale-btn .sw{width:24px;height:24px}
   .scale-btn small{font-size:11px;font-weight:600;color:var(--ink-soft);line-height:1}
   .scale-btn.sel .sw{box-shadow:0 0 0 2.5px var(--card), 0 0 0 4px var(--ink)}
@@ -321,11 +329,23 @@
     width:100%;min-height:70px;padding:10px 12px;font-size:14px;font-family:var(--ui);
     background:var(--paper);border:1px solid var(--line);border-radius:12px;resize:vertical
   }
+  /* Der Check-in liest sich dichter als der Rest der App, damit er samt Notiz
+     mit möglichst wenig Scrollweg über den „Fertig"-Balken passt. */
+  #checkinForm .card{padding:12px 16px}
+  #checkinForm .card > .eyebrow{margin-bottom:8px}
+  #checkChips .chip-wrap{gap:7px}
+  #checkChips .chip{gap:7px;min-height:36px;padding:5px 12px}
+  #checkChips .chip-group + .chip-group{margin-top:14px}
+  #noteInput{min-height:58px}
   textarea:focus{border-color:var(--berry);outline:none}
 
   .screen-head{margin-bottom:18px}
+  #screen-today .screen-head{margin-bottom:var(--gap-today)}
   .screen-head h2{font-size:26px;line-height:1.1}
+  /* Etwas Luft zwischen Datum und Begrüßung: die Handschrift steigt hoch hinauf
+     und stößt sonst direkt an die Datumszeile. */
   .screen-head .eyebrow{display:block}
+  #screen-today .screen-head .eyebrow{margin-bottom:5px}
   .hint{font-size:12.5px;color:var(--ink-soft);line-height:1.5;margin-top:8px}
 
   /* ─────────────────────────  MONATSRASTER  ───────────────────────── */
@@ -428,7 +448,7 @@
 
   /* ─────────────────────────  IMPULSE  ───────────────────────── */
   .impulse{background:var(--berry-soft);border-radius:var(--radius);
-    padding:16px;margin-top:16px}
+    padding:16px;margin-top:var(--gap-today)}
   .impulse .hand{font-size:17px;margin-bottom:8px;display:block;color:var(--berry)}
   .impulse p{font-size:13.5px;line-height:1.5;color:var(--ink)}
 
@@ -544,8 +564,9 @@
      egal wie weit gescrollt wurde. Vorher begann der Button bei y = 835 und
      verlangte jedes Mal eine Scrollbewegung ins Leere. */
   #saveBar{position:fixed;left:0;right:0;bottom:calc(60px + var(--safe-b));z-index:38;
-    padding:28px 16px 12px;display:none;
-    background:linear-gradient(180deg, transparent, var(--paper) 55%)}
+    padding:30px 16px 12px;display:none;
+    /* Der Verlauf läuft länger aus, damit die Kante nicht wie ein Schnitt wirkt */
+    background:linear-gradient(180deg, transparent, var(--paper) 70%)}
   #saveBar.show{display:block}
   @media (min-width:620px){
     #saveBar{padding-left:calc(50vw - 260px);padding-right:calc(50vw - 260px)}
@@ -571,7 +592,9 @@
   .empty-year span{display:flex;flex-direction:column;gap:2px}
   .empty-year i{display:block;height:11px;border-radius:3.5px}
 
-  /* Sieben Tage, alle sichtbar, gleich breit – kein horizontales Scrollen mehr */
+  /* Sieben Tage, alle sichtbar, gleich breit – kein horizontales Scrollen mehr.
+     Der Streifen ist ein eigener Block und klebt nicht an der ersten Karte. */
+  #stripWrap,.first-day{margin-bottom:var(--gap-today)}
   .day-strip{display:flex;gap:6px}
   .day-dot{flex:1;min-width:0;height:56px;border-radius:12px;border:1px solid var(--line);
     background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
@@ -584,7 +607,7 @@
   /* Der erste Tag zeigt keine dreizehn leeren Karten, sondern einen Satz */
   .first-day{display:flex;align-items:center;gap:14px}
   .first-day .day-dot{flex:none;width:48px}
-  .first-day p{font-family:var(--hand);font-size:16px;line-height:1.3;font-weight:700}
+  .first-day p{font-family:var(--hand);font-size:15px;line-height:1.3;font-weight:700}
 
   /* ─────────────────────────  DIALOG (ersetzt prompt/confirm)  ───────────────────────── */
   #dialog{position:fixed;inset:0;z-index:68;display:none;align-items:center;justify-content:center;
@@ -774,11 +797,11 @@
       <span class="eyebrow">Wie war dein Tag?</span>
       <div id="scaleRows"></div>
     </div>
-    <div class="card" style="margin-top:16px">
-      <span class="eyebrow" style="display:block;margin-bottom:14px">Was war heute los?</span>
+    <div class="card" style="margin-top:var(--gap-today)">
+      <span class="eyebrow">Was war heute los?</span>
       <div id="checkChips"></div>
     </div>
-    <div class="card" style="margin-top:16px">
+    <div class="card" style="margin-top:var(--gap-today)">
       <span class="eyebrow">Notiz <small>(optional)</small></span>
       <textarea id="noteInput" placeholder="Ein Satz reicht …" maxlength="2000"></textarea>
     </div>
@@ -1462,7 +1485,7 @@ function renderCycleCard(){
   else if(ci.until===1) when='Nach deinem Rhythmus könnte es <b>morgen</b> losgehen.';
   else when='Die nächste Periode erwarte ich um den <b>'+d.getDate()+'. '+MONTHS[d.getMonth()]+'</b> (in etwa '+ci.until+' Tagen).';
   const card=document.createElement('div');
-  card.className='card'; card.style.marginTop='16px';
+  card.className='card'; card.style.marginTop='var(--gap-today)';
   card.innerHTML=`<span class="eyebrow">Dein Zyklus</span>
     <p style="font-size:14.5px;line-height:1.6">
       Tag <b>${ci.dayIn}</b> – dein Rhythmus lag zuletzt bei etwa <b>${ci.avg} Tagen</b>. ${when}
@@ -1486,7 +1509,7 @@ function renderMemoryCard(){
       <i class="sw${swClass(h,e[h.id])}${radClass(h.id)}" style="--c:${habitColor(h,e[h.id])};--r:${rot(k+h.id)}"></i>${esc(h.label)}</span>`)
     .join('');
   const card=document.createElement('div');
-  card.className='card'; card.style.marginTop='12px';
+  card.className='card'; card.style.marginTop='var(--gap-today)';
   card.innerHTML=`<span class="eyebrow">Vor einem Jahr</span>
     <p class="hint" style="margin-top:6px">${WD[prev.getDay()]}, ${prev.getDate()}. ${MONTHS[prev.getMonth()]} ${prev.getFullYear()} – so sah dieser Tag auf deiner letzten Seite aus.</p>
     ${chips?`<div class="summary-line" style="margin-top:10px">${chips}</div>`:''}
@@ -1637,7 +1660,7 @@ function renderWeekEcho(){
       <span style="color:var(--ink)">„${esc(pe.note)}"</span></div>`;
   }
   const card=document.createElement('div');
-  card.className='card stack'; card.style.cssText='margin-top:16px;display:flex;flex-direction:column;gap:12px';
+  card.className='card stack'; card.style.cssText='margin-top:var(--gap-today);display:flex;flex-direction:column;gap:12px';
   card.innerHTML=`<span class="eyebrow">Deine Woche in Farbe</span>
     <div style="display:flex;justify-content:space-between;padding:0 6px" aria-hidden="true">${cells}</div>${back}`;
   w.appendChild(card);
