@@ -240,6 +240,16 @@
      Textlink darunter – nebeneinander brach „Heute nicht" zweizeilig um. */
   .mr-nav{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin-top:20px}
   .mr-nav .btn.ghost{align-self:center}
+  /* Jahresrückblick: gleiche Seite wie das Review, in der Mitte das fertige Bild */
+  #recap{position:fixed;inset:0;z-index:55;background:var(--paper);
+    background-image:radial-gradient(circle, var(--dot) 1.1px, transparent 1.5px);
+    background-size:22px 22px;display:none;flex-direction:column;
+    padding:calc(var(--safe-t) + 20px) 16px calc(20px + var(--safe-b));
+    overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+  #recap.active{display:flex;animation:fadeUp .35s ease}
+  #recap h2{font-size:27px;line-height:1.1;margin:2px 0 12px}
+  #recapImg{display:block;width:100%;height:auto;margin-top:16px;
+    border:1px solid var(--line);border-radius:var(--radius)}
   .mr-scale{display:flex;justify-content:center;gap:26px;padding-top:4px}
   .mr-scale .scale-btn{width:56px}
   .mr-scale .scale-btn .swp{height:34px}
@@ -631,7 +641,7 @@
 
   /* Desktop / iPad: Inhalt zentriert statt volle Fensterbreite */
   @media (min-width:620px){
-    .screen,#onboarding,#monthReview,#lockScreen{
+    .screen,#onboarding,#monthReview,#recap,#lockScreen{
       padding-left:calc(50vw - 260px);padding-right:calc(50vw - 260px)}
     #tabbar{padding-left:calc(50vw - 270px);padding-right:calc(50vw - 270px)}
   }
@@ -726,6 +736,17 @@
 </div>
 
 <!-- ═══════════════ MONATSREVIEW ═══════════════ -->
+<div id="recap" role="dialog" aria-modal="true" aria-labelledby="recapTitle">
+  <span class="eyebrow">Dein Jahresrückblick</span>
+  <h2 id="recapTitle"></h2>
+  <p class="mr-intro" id="recapIntro"></p>
+  <img id="recapImg" alt="">
+  <div class="mr-nav">
+    <button class="btn berry wide" id="recapShare">Als Bild sichern</button>
+    <button class="btn ghost" id="recapClose">Schließen</button>
+  </div>
+</div>
+
 <div id="monthReview" role="dialog" aria-modal="true" aria-label="Review">
   <span class="eyebrow" id="mrEyebrow">Monatsreview</span>
   <h2 id="mrTitle"></h2>
@@ -854,10 +875,11 @@
     <div id="noteSearchResults"></div>
   </div>
 
-  <div class="card" style="margin-top:16px">
+  <div class="card" id="monthShareCard" style="margin-top:16px">
     <span class="eyebrow">Zum Teilen</span>
-    <p class="hint" style="margin:0 0 14px">Deine letzten sieben Tage als Bild – nur Farben und Themen.</p>
-    <button class="btn small line" id="shareWeekBtn">Meine Woche als Bild</button>
+    <!-- Text und Knopf folgen dem Umschalter Woche/Monat (renderShareCard) -->
+    <p class="hint" style="margin:0 0 14px" id="shareRangeHint">Deine letzten sieben Tage als Bild – nur Farben und Themen.</p>
+    <button class="btn small line" id="shareRangeBtn">Meine Woche als Bild</button>
   </div>
 </main>
 
@@ -887,7 +909,6 @@
   <div class="card" style="margin-top:16px">
     <span class="eyebrow" id="yearStatsQ">Dieser Monat in Zahlen</span>
     <div id="monthStats" style="font-size:14.5px;line-height:1.8"></div>
-    <button class="btn small line" id="shareYearBtn" style="margin-top:12px">Dieses Jahr als Bild</button>
   </div>
   <div class="card" id="yearReviewCard" style="margin-top:16px;display:none">
     <span class="eyebrow">Dein Jahresreview</span>
@@ -897,6 +918,15 @@
     <span class="eyebrow">Frida ist was aufgefallen</span>
     <div id="correlationBody"></div>
     <p class="hint">Muster aus deinen eigenen Einträgen – Zusammenhänge, keine Beweise.</p>
+  </div>
+  <div class="card" id="yearShareCard" style="margin-top:16px">
+    <span class="eyebrow">Zum Teilen</span>
+    <p class="hint" style="margin:0 0 14px" id="shareYearHint"></p>
+    <button class="btn small line" id="shareYearBtn">Mein Jahr als Bild</button>
+    <div style="margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)">
+      <p class="hint" style="margin:0" id="recapHint"></p>
+      <button class="btn small line" id="recapOpen" style="margin-top:14px">Mein Jahresrückblick</button>
+    </div>
   </div>
 </main>
 
@@ -1022,7 +1052,7 @@
 
 <script>
 /* ═══════════════════════ KONSTANTEN & STATE ═══════════════════════ */
-const APP_VERSION = '2.1.2';
+const APP_VERSION = '2.2.0';
 const KEY = 'frida_v1';
 const SCHEMA_VERSION = 1;
 const COLORS = {green:'var(--m-green)', red:'var(--m-red)', yellow:'var(--m-yellow)', blue:'var(--m-blue)', pink:'var(--m-pink)'};
@@ -1055,7 +1085,7 @@ const CHIP_GROUPS = [
 function defaultState(){
   return {version:SCHEMA_VERSION,
     profile:{name:'', onboarded:false, createdAt:new Date().toISOString(), lastExport:null,
-      lastReviewPrompt:null, lastYearReviewPrompt:null},
+      lastReviewPrompt:null, lastYearReviewPrompt:null, lastRecapShown:null},
     habits: JSON.parse(JSON.stringify(DEFAULT_HABITS)),
     entries:{},
     reviews:{},
@@ -1102,6 +1132,7 @@ if(!S.settings || typeof S.settings!=='object') S.settings={theme:'klassik', pin
 if(!['klassik','rose','nacht'].includes(S.settings.theme)) S.settings.theme='klassik';
 if(typeof S.settings.pin!=='string') S.settings.pin=null;
 if(typeof S.profile.lastYearReviewPrompt!=='string') S.profile.lastYearReviewPrompt=null;
+if(typeof S.profile.lastRecapShown!=='string') S.profile.lastRecapShown=null;
 applyTheme(S.settings.theme);
 
 /* ═══════════════════════ UTILS ═══════════════════════ */
@@ -1853,6 +1884,7 @@ $('#mrSkip').addEventListener('click',()=>{
    Pro App-Start höchstens ein Overlay, und nur wenn der Zeitraum Einträge hat. */
 function maybeReviews(){
   if(!S.profile.onboarded) return;
+  if(maybeRecap()) return;
   const now=new Date(); const y=now.getFullYear(), m=now.getMonth(), day=now.getDate();
   let yk=null;
   if(m===11 && day===31) yk=String(y);
@@ -1868,6 +1900,43 @@ function maybeReviews(){
     if(monthSummary(my,mm-1).logged>0) openReview('month',mk,false);
   }
 }
+
+/* ═══════════════════════ JAHRESRÜCKBLICK ═══════════════════════ */
+/* Fertig ist er am 31.12. um 23:59 Ortszeit. Ab da zeigt Frida ihn einmal
+   von selbst (auch noch im Januar, falls die App vorher zu war), danach
+   liegt er dauerhaft im Jahr-Screen. */
+const recapReady = y => new Date() >= new Date(y,11,31,23,59);
+let recapYear=null;
+function openRecap(y){
+  recapYear=y;
+  $('#recapTitle').textContent='Dein '+y+', auf einer Seite';
+  $('#recapIntro').textContent='Zwölf Monate, alle deine Themen. Danke, dass du mich mitmalen lässt.';
+  const s=yearSummary(y), img=$('#recapImg');
+  img.src=buildRecapCanvas(y).toDataURL('image/jpeg',.93);
+  img.alt=`Jahresrückblick ${y}: ${s.logged} Tage festgehalten, ${s.g} mal gut, ${s.ye} mal mittel, ${s.r} mal schwer gefühlt.`;
+  $('#recap').classList.add('active');
+  $('#recap').scrollTop=0;
+}
+function maybeRecap(){
+  if(!S.profile.onboarded) return false;
+  const now=new Date();
+  const y = now.getMonth()===0 ? now.getFullYear()-1 : now.getFullYear();
+  if(!recapReady(y) || S.profile.lastRecapShown===String(y) || !yearSummary(y).logged) return false;
+  /* Niemandem mitten ins Schreiben oder in einen offenen Dialog platzen */
+  if($('#recap').classList.contains('active') || $('#monthReview').classList.contains('active') ||
+     $('#dialog').classList.contains('show') || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return false;
+  openRecap(y);
+  return true;
+}
+$('#recapClose').addEventListener('click',()=>{
+  if(S.profile.lastRecapShown===null || +S.profile.lastRecapShown<recapYear){
+    S.profile.lastRecapShown=String(recapYear); save();
+  }
+  $('#recap').classList.remove('active');
+  renderActive();
+});
+$('#recapShare').addEventListener('click',()=>shareCanvas(buildRecapCanvas(recapYear),'frida-jahresrueckblick-'+recapYear+'.jpg'));
+$('#recapOpen').addEventListener('click',()=>openRecap(yearCursor));
 
 /* Gespeichertes Review in der Monatsansicht anzeigen – plus Bearbeiten/Nachtragen */
 function renderMonthReviewCard(){
@@ -1925,6 +1994,7 @@ function renderMonth(){
   $('#monthEmpty').style.display = any?'none':'flex';
   $('#monthGridWrap').style.display = any?'block':'none';
   $('#rangeNav').style.display = any?'flex':'none';
+  renderShareCard(any);
   if(!any){
     renderEmptyMonth(MONTHS[m]);
     renderMonthReviewCard();
@@ -1938,6 +2008,17 @@ function renderMonth(){
 
   renderMonthReviewCard();
   renderNoteHistory();
+}
+
+/* Geteilt wird, was der Umschalter zeigt. Ein leerer Monat hat nichts zu
+   teilen; die Woche meint immer die letzten sieben Tage und bleibt. */
+function renderShareCard(anyInMonth){
+  const inWeek = monthMode==='week';
+  $('#monthShareCard').style.display = (inWeek||anyInMonth)?'block':'none';
+  $('#shareRangeHint').textContent = inWeek
+    ? 'Deine letzten sieben Tage als Bild – nur Farben und Themen.'
+    : 'Dein '+MONTHS[monthCursor.m]+' als Bild – nur Farben und Themen.';
+  $('#shareRangeBtn').textContent = inWeek ? 'Meine Woche als Bild' : 'Mein Monat als Bild';
 }
 
 /* Woche: sieben Tage ganz sichtbar, große Ziele, Zukunft bleibt leeres Papier */
@@ -2102,6 +2183,13 @@ function renderYear(){
   const logged=yearSummary(y).logged;
   $('#yearEmpty').style.display = logged?'none':'flex';
   $('#yearGridWrap').style.display = logged?'block':'none';
+  $('#yearShareCard').style.display = logged?'block':'none';
+  const ready=recapReady(y);
+  $('#recapHint').textContent = ready
+    ? 'Alle Themen und Monate auf einer Seite.'
+    : 'Dein Jahresrückblick ist am 31. Dezember um 23:59 Uhr fertig.';
+  $('#recapOpen').style.display = ready?'':'none';
+  $('#shareYearHint').textContent='Dein '+y+' als Bild – nur die Farben deiner Tage.';
   if(!logged){
     renderEmptyYear();
     renderYearStats(); renderYearReviewCard(); renderCorrelations();
@@ -2506,6 +2594,7 @@ function sanitizeImport(d){
   st.profile.lastExport = typeof d.profile.lastExport==='string' ? d.profile.lastExport : null;
   st.profile.lastReviewPrompt = typeof d.profile.lastReviewPrompt==='string' ? d.profile.lastReviewPrompt : null;
   st.profile.lastYearReviewPrompt = typeof d.profile.lastYearReviewPrompt==='string' ? d.profile.lastYearReviewPrompt : null;
+  st.profile.lastRecapShown = typeof d.profile.lastRecapShown==='string' ? d.profile.lastRecapShown : null;
   if(d.settings && typeof d.settings==='object'){
     st.settings.theme = ['klassik','rose','nacht'].includes(d.settings.theme) ? d.settings.theme : 'klassik';
     st.settings.pin = (typeof d.settings.pin==='string' && /^\d{1,20}$/.test(d.settings.pin)) ? d.settings.pin : null;
@@ -2653,7 +2742,7 @@ function renderNoteSearch(){
 }
 
 /* ═══════════════════════ TEILBARE BILDER (Canvas) ═══════════════════════ */
-/* Woche und Jahr als PNG im Papier-Look – ohne Notizen, ohne Namen.
+/* Woche, Monat und Jahr als JPG im Papier-Look – ohne Notizen, ohne Namen.
    Farben kommen aus den CSS-Tokens, folgen also dem gewählten Theme. */
 function canvasMarkerColor(h,v){
   if(h.type==='scale') return cssColor(v==='g'?'--m-green':v==='y'?'--m-yellow':'--m-red');
@@ -2741,6 +2830,69 @@ function buildWeekCanvas(){
   return c;
 }
 
+/* Monat: 31 Spalten nebeneinander wären am Handy nur Punkte. Deshalb zwei
+   Monatshälften untereinander, jede gebaut wie „Meine Woche". Die Höhe
+   wächst mit der Zahl der Themen, damit keins wegfällt. */
+function buildMonthCanvas(y,m){
+  const habits=activeHabits(), n=Math.max(habits.length,1);
+  const W=1080, left=70, labelW=226, cols=16, colW=(W-2*left-labelW)/cols;
+  const top=236, headH=74, gap=44, foot=150;
+  const rowH=Math.max(42,Math.min(60,(1080-top-2*headH-gap-foot)/(2*n)));
+  const H=Math.max(1080,Math.ceil(top+2*(headH+n*rowH)+gap+foot));
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const ctx=c.getContext('2d');
+  paintPaper(ctx,W,H);
+  const ink=cssColor('--ink'), soft=cssColor('--ink-soft'), line=cssColor('--line'), wkend=cssColor('--wkend');
+  ctx.fillStyle=ink; ctx.font='700 72px '+CANVAS_HAND;
+  ctx.fillText('Mein Monat',70,128);
+  ctx.fillStyle=soft; ctx.font='600 32px '+CANVAS_UI;
+  ctx.fillText(MONTHS[m]+' '+y,72,178);
+  const dim=new Date(y,m+1,0).getDate();
+  /* Zweiter Kanal neben der Farbe: gleiche Größenstaffel wie .sw.v-g/-y/-r */
+  const size={g:1.28,y:1,r:.76};
+  [[1,16],[17,dim]].forEach(([from,to],bi)=>{
+    const y0=top+bi*(headH+n*rowH+gap), rows=y0+headH;
+    for(let d=from;d<=to;d++){
+      const x=left+labelW+(d-from)*colW, dow=new Date(y,m,d).getDay();
+      if(dow===0||dow===6){ ctx.fillStyle=wkend; ctx.fillRect(x,y0,colW,headH+habits.length*rowH) }
+      ctx.textAlign='center';
+      ctx.fillStyle=soft; ctx.font='700 18px '+CANVAS_UI;
+      ctx.fillText(WD[dow].toUpperCase(),x+colW/2,y0+26);
+      ctx.fillStyle=ink; ctx.font='700 26px '+CANVAS_HAND;
+      ctx.fillText(String(d),x+colW/2,y0+58);
+    }
+    ctx.textAlign='left';
+    habits.forEach((h,ri)=>{
+      const yy=rows+ri*rowH;
+      if(ri>0){
+        ctx.strokeStyle=line; ctx.lineWidth=1; ctx.setLineDash([2,7]);
+        ctx.beginPath(); ctx.moveTo(left,yy); ctx.lineTo(W-left,yy); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      ctx.fillStyle=ink; ctx.font='400 27px '+CANVAS_HAND;
+      let lb=h.label;
+      while(ctx.measureText(lb).width>labelW-18 && lb.length>2) lb=lb.slice(0,-1);
+      if(lb!==h.label) lb=lb.trimEnd()+'…';
+      ctx.fillText(lb,left,yy+rowH/2+10);
+      for(let d=from;d<=to;d++){
+        const k=y+'-'+pad(m+1)+'-'+pad(d);
+        const e=S.entries[k]; const v=e?e[h.id]:undefined; if(!v) continue;
+        ctx.fillStyle=canvasMarkerColor(h,v);
+        const w=27*(h.type==='scale'?size[v]||1:1), hh=w*.82;
+        paintBlob(ctx,left+labelW+(d-from)*colW+(colW-w)/2,yy+(rowH-hh)/2,w,hh,k+h.id);
+      }
+    });
+  });
+  const s=monthSummary(y,m);
+  ctx.textAlign='center';
+  ctx.fillStyle=soft; ctx.font='600 28px '+CANVAS_UI;
+  ctx.fillText(s.logged+(s.logged===1?' Tag':' Tage')+' festgehalten · '+s.gruen+'× grün',W/2,H-96);
+  ctx.font='700 34px '+CANVAS_HAND;
+  ctx.fillText('Frida · dein Jahr in Farbe',W/2,H-48);
+  ctx.textAlign='left';
+  return c;
+}
+
 function buildYearCanvas(y){
   const W=1080,H=1080;
   const c=document.createElement('canvas'); c.width=W; c.height=H;
@@ -2748,9 +2900,9 @@ function buildYearCanvas(y){
   paintPaper(ctx,W,H);
   const ink=cssColor('--ink'), soft=cssColor('--ink-soft'), empty=cssColor('--paper-deep');
   ctx.fillStyle=ink; ctx.font='700 72px '+CANVAS_HAND;
-  ctx.fillText(String(y),70,128);
+  ctx.fillText('Mein Jahr',70,128);
   ctx.fillStyle=soft; ctx.font='600 32px '+CANVAS_UI;
-  ctx.fillText('mein Jahr in Farbe',72,178);
+  ctx.fillText(String(y),72,178);
   const top=250, left=120, right=70, bottom=150;
   const colW=(W-left-right)/12, rowHh=(H-top-bottom)/31;
   ctx.textAlign='center'; ctx.fillStyle=soft; ctx.font='700 26px '+CANVAS_UI;
@@ -2772,21 +2924,140 @@ function buildYearCanvas(y){
   }
   const s=yearSummary(y);
   ctx.fillStyle=soft; ctx.font='600 28px '+CANVAS_UI;
-  ctx.fillText(s.logged+' Tage festgehalten · '+s.g+'× grün',W/2,H-96);
+  ctx.fillText(s.logged+(s.logged===1?' Tag':' Tage')+' festgehalten · '+s.g+'× grün',W/2,H-96);
   ctx.font='700 34px '+CANVAS_HAND;
   ctx.fillText('Frida · dein Jahr in Farbe',W/2,H-48);
   ctx.textAlign='left';
   return c;
 }
 
+/* Jahresrückblick: das Jahr auf einer Seite. Oben Zahlen, darunter je Monat
+   eine Säule aus Tagen, dann jedes Thema als Zeile – der Klecks wächst mit
+   der Häufigkeit im Monat. Ohne Notizen, ohne Reihen und Rekorde. */
+function buildRecapCanvas(y){
+  const all=activeHabits();
+  const month=Array.from({length:12},(_,m)=>({dim:new Date(y,m+1,0).getDate(), logged:0, n:{}}));
+  for(const [k,e] of Object.entries(S.entries)){
+    if(+k.slice(0,4)!==y || !e) continue;
+    const mo=month[+k.slice(5,7)-1]; mo.logged++;
+    for(const h of all){
+      const v=e[h.id]; if(!v) continue;
+      const c=mo.n[h.id]||(mo.n[h.id]={g:0,y:0,r:0,on:0});
+      if(h.type==='scale'){ if(v in c) c[v]++ } else c.on++;
+    }
+  }
+  const cnt=(m,h)=>month[m].n[h.id]||{g:0,y:0,r:0,on:0};
+  const sum=(h,f)=>month.reduce((a,_,m)=>a+cnt(m,h)[f],0);
+  const scales=all.filter(h=>h.type==='scale');
+  const lead=scales.find(h=>h.id==='gefuehle')||scales[0];
+  const rows=all.filter(h=>h!==lead);
+
+  const W=1080, left=70, labelW=226, sumW=126, colW=(W-2*left-labelW-sumW)/12;
+  const numY=300, barTop=420, barH=lead?310:0, headY=barTop+barH+(lead?44:0), rowTop=headY+22, rowH=54;
+  const H=Math.max(1080,rowTop+rows.length*rowH+190);
+  const c=document.createElement('canvas'); c.width=W; c.height=H;
+  const ctx=c.getContext('2d');
+  paintPaper(ctx,W,H);
+  const ink=cssColor('--ink'), soft=cssColor('--ink-soft'), line=cssColor('--line'), empty=cssColor('--paper-deep');
+  const sc={g:cssColor('--m-green'), y:cssColor('--m-yellow'), r:cssColor('--m-red')};
+  const colX=m=>left+labelW+m*colW;
+  const fit=(t,max)=>{ let l=t; while(ctx.measureText(l).width>max && l.length>2) l=l.slice(0,-1); return l===t?t:l.trimEnd()+'…' };
+
+  ctx.fillStyle=ink; ctx.font='700 72px '+CANVAS_HAND;
+  ctx.fillText('Mein Jahresrückblick',70,128);
+  ctx.fillStyle=soft; ctx.font='600 32px '+CANVAS_UI;
+  ctx.fillText(String(y),72,178);
+
+  /* Zahlen. „Grünster Monat" erst ab zehn bewerteten Tagen, sonst gewinnt der Zufall */
+  const s=yearSummary(y);
+  const nums=[[String(s.logged), s.logged===1?'Tag festgehalten':'Tage festgehalten']];
+  if(lead){
+    const g=sum(lead,'g');
+    nums.push([g+'×', lead.id==='gefuehle'?'gut gefühlt':'gut: '+lead.label]);
+    let best=-1, share=0;
+    for(let m=0;m<12;m++){
+      const v=cnt(m,lead), t=v.g+v.y+v.r;
+      if(t>=10 && v.g/t>share){ share=v.g/t; best=m }
+    }
+    if(best>=0) nums.push([MONTHS[best],'grünster Monat']);
+  }
+  nums.forEach(([a,b],i)=>{
+    const x=left+i*(W-2*left)/3, max=(W-2*left)/3-24;
+    ctx.fillStyle=ink; ctx.font='700 58px '+CANVAS_HAND; ctx.fillText(a,x,numY);
+    ctx.fillStyle=soft; ctx.font='600 26px '+CANVAS_UI; ctx.fillText(fit(b,max),x,numY+42);
+  });
+
+  if(lead){
+    /* Legende links: Wort und Größe tragen die Ampel mit, nicht nur die Farbe */
+    ctx.fillStyle=ink; ctx.font='700 32px '+CANVAS_HAND; ctx.fillText(fit(lead.label,labelW-20),left,barTop+32);
+    [['r','schwer',.76],['y','mittel',1],['g','gut',1.28]].forEach(([v,word,k],i)=>{
+      const yy=barTop+barH-128+i*46, w=24*k;
+      ctx.fillStyle=sc[v]; paintBlob(ctx,left+16-w/2,yy-w*.41,w,w*.82,'recap'+v);
+      ctx.fillStyle=soft; ctx.font='600 26px '+CANVAS_UI; ctx.fillText(word,left+44,yy+9);
+    });
+    /* Eine Säule = ein Monat, 31 Tage hoch; was frei blieb, bleibt Papier */
+    const bw=colW*.7, day=barH/31;
+    for(let m=0;m<12;m++){
+      const x=colX(m)+(colW-bw)/2; let yy=barTop+barH;
+      ctx.fillStyle=empty; ctx.fillRect(x,yy-month[m].dim*day,bw,month[m].dim*day);
+      ['g','y','r'].forEach(v=>{
+        const hh=cnt(m,lead)[v]*day; if(!hh) return;
+        yy-=hh; ctx.fillStyle=sc[v]; ctx.fillRect(x,yy+(hh>5?3:0),bw,hh-(hh>5?3:0));
+      });
+    }
+  }
+  ctx.textAlign='center'; ctx.fillStyle=soft; ctx.font='700 26px '+CANVAS_UI;
+  'JFMAMJJASOND'.split('').forEach((ch,m)=>ctx.fillText(ch,colX(m)+colW/2,headY));
+
+  rows.forEach((h,ri)=>{
+    const yy=rowTop+ri*rowH, mid=yy+rowH/2;
+    ctx.strokeStyle=line; ctx.lineWidth=1; ctx.setLineDash([2,7]);
+    ctx.beginPath(); ctx.moveTo(left,yy); ctx.lineTo(W-left,yy); ctx.stroke(); ctx.setLineDash([]);
+    ctx.textAlign='left'; ctx.fillStyle=ink; ctx.font='400 29px '+CANVAS_HAND;
+    ctx.fillText(fit(h.label,labelW-20),left,mid+10);
+    const isScale=h.type==='scale';
+    ctx.textAlign='right'; ctx.fillStyle=soft; ctx.font='600 24px '+CANVAS_UI;
+    ctx.fillText(sum(h,isScale?'g':'on')+'×'+(isScale?' gut':''),W-left,mid+9);
+    for(let m=0;m<12;m++){
+      const v=cnt(m,h), cx=colX(m)+colW/2;
+      if(isScale){
+        /* Weitere Ampel-Themen: kleiner Balken mit den Anteilen gut–mittel–schwer */
+        const t=v.g+v.y+v.r, bw=colW*.7; if(!t) continue;
+        let x=cx-bw/2;
+        ['g','y','r'].forEach(q=>{ const w=bw*v[q]/t; ctx.fillStyle=sc[q]; ctx.fillRect(x,mid-11,w,22); x+=w });
+      }else if(v.on){
+        const w=Math.max(9,46*Math.sqrt(v.on/month[m].dim));
+        ctx.fillStyle=canvasMarkerColor(h,v.on); paintBlob(ctx,cx-w/2,mid-w*.41,w,w*.82,y+'-'+m+h.id);
+      }
+    }
+  });
+  ctx.textAlign='center'; ctx.fillStyle=soft;
+  if(rows.some(h=>h.type!=='scale')){
+    ctx.font='600 24px '+CANVAS_UI;
+    ctx.fillText('Je größer der Klecks, desto öfter im Monat',W/2,H-108);
+  }
+  ctx.font='700 34px '+CANVAS_HAND;
+  ctx.fillText('Frida · dein Jahr in Farbe',W/2,H-52);
+  ctx.textAlign='left';
+  return c;
+}
+
 async function shareCanvas(canvas,filename){
-  const blob=await new Promise(res=>canvas.toBlob(res,'image/png'));
+  /* JPG statt PNG: im iOS-Teilen-Blatt legt „Bild sichern" es in die Fotos */
+  const blob=await new Promise(res=>canvas.toBlob(res,'image/jpeg',.93));
   if(!blob){ toast('Bild konnte nicht erstellt werden'); return }
-  const ok=await shareOrDownload(filename,'image/png',blob);
+  const ok=await shareOrDownload(filename,'image/jpeg',blob);
   if(ok) toast('Bild ist unterwegs');
 }
-$('#shareWeekBtn').addEventListener('click',()=>shareCanvas(buildWeekCanvas(),'frida-woche-'+todayKey()+'.png'));
-$('#shareYearBtn').addEventListener('click',()=>shareCanvas(buildYearCanvas(yearCursor),'frida-jahr-'+yearCursor+'.png'));
+$('#shareRangeBtn').addEventListener('click',()=>{
+  if(monthMode==='week'){ shareCanvas(buildWeekCanvas(),'frida-woche-'+todayKey()+'.jpg'); return }
+  const {y,m}=monthCursor;
+  shareCanvas(buildMonthCanvas(y,m),'frida-monat-'+y+'-'+pad(m+1)+'.jpg');
+});
+$('#shareYearBtn').addEventListener('click',()=>shareCanvas(buildYearCanvas(yearCursor),'frida-jahr-'+yearCursor+'.jpg'));
+
+/* Ist Frida um 23:59 gerade offen, erscheint der Rückblick ohne Neustart */
+setInterval(()=>{ if(!document.hidden && $('#splash').classList.contains('hide')) maybeRecap() },20000);
 
 /* ═══════════════════════ SERVICE WORKER ═══════════════════════ */
 if('serviceWorker' in navigator && location.protocol.indexOf('http')===0){

@@ -3,7 +3,7 @@
 **Name:** Frida („dein Jahr in Farbe")
 Persona-Ansatz: Die App ist eine Begleiterin, keine Software – sie spricht in der Ich-Form („Ich bin Frida. Ich male dein Jahr auf eine Seite."). Die Malerin-Assoziation ist gewollt und trägt die Filzstift-Ästhetik. Perspektivisch kann Frida eine Stimme bekommen (siehe Backlog V2).
 
-**Stand:** 25.12.2026 · **V2.1.2** (V1 aus dem Chat, V1.1–V1.3.2, V2.0 und die Redesign-Runden V2.1–V2.1.2 in Claude Code umgesetzt)
+**Stand:** 25.12.2026 · **V2.2** (V1 aus dem Chat, V1.1–V1.3.2, V2.0 und die Redesign-Runden V2.1–V2.1.2 sowie die Bild-Exporte V2.2 in Claude Code umgesetzt)
 **Dateien:** `index.html` (die App, ehemals `frida.html`) + `sw.js` + `manifest.webmanifest` + App-Icons + `favicon.ico`. Die App selbst bleibt eine einzige Datei ohne Build und ohne Abhängigkeiten, komplett offline-fähig; Service Worker und Manifest sind bewusste, minimale Ausnahmen für die PWA-Installation.
 
 ---
@@ -92,7 +92,8 @@ Primär Frauen ca. 18–40, Bullet-Journal-/Self-Care-affin, Instagram-/TikTok-s
 - **PIN-Sperre (Sichtschutz):** optionale 4-stellige PIN, als Hash in `settings.pin` (keine Verschlüsselung – ehrlich als Sichtschutz kommuniziert). Sperrt beim Start und nach > 5 Minuten im Hintergrund. „PIN vergessen?" bietet nur den ehrlichen Ausweg: Zurücksetzen (Backup danach wieder einspielbar).
 - **CSV-Export** zusätzlich zu JSON (Mehr → Backup): Semikolon-getrennt für deutsches Excel/Numbers, BOM für Umlaute, Formel-Injection entschärft (`'`-Präfix bei `=+-@`). Zählt bewusst **nicht** als Backup (Reviews/Einstellungen stecken nur im JSON).
 - **Teilbares Wochenbild:** Canvas-Render der letzten 7 Tage (1080×1080, Papier-Look, Klecks-Swatches, ohne Notizen und ohne Namen), Versand über das Teilen-Blatt wie beim Backup. Monat-Screen → „Zum Teilen".
-- **Jahresreview + teilbares Jahresbild:** Am 31.12. fragt Frida analog zum Monatsreview nach dem Jahr (Nachholen 1.–7. Januar); gespeichert unter `reviews["YYYY"]`. Das 12×31-Jahresgrid gibt es als Canvas-PNG („Dieses Jahr als Bild") – der Year-in-Pixels-Social-Moment.
+- **Jahresreview + teilbares Jahresbild:** Am 31.12. fragt Frida analog zum Monatsreview nach dem Jahr (Nachholen 1.–7. Januar); gespeichert unter `reviews["YYYY"]`. Das 12×31-Jahresgrid gibt es als Canvas-JPG („Mein Jahr als Bild") – der Year-in-Pixels-Social-Moment.
+- **Jahresrückblick (V2.2):** Ab 31.12., 23:59 Uhr Ortszeit zeigt Frida einmal von selbst das ganze Jahr auf einer Seite (Zahlen, Monatssäulen, alle Themen) – im Januar noch nachgeholt, danach dauerhaft im Jahr-Screen, als JPG teilbar. Merker: `profile.lastRecapShown`.
 - **Monatsreview nachholen & bearbeiten:** Verpasste Reviews werden in den ersten 7 Tagen des Folgemonats nachgefragt (nur wenn der Monat Einträge hat); jede Review-Karte hat „Bearbeiten", vergangene Monate ohne Review „Review nachtragen". Manuelles Öffnen fasst `lastReviewPrompt` nicht an.
 - **„Vor einem Jahr":** Karte im Heute-Screen, wenn es zum angezeigten Tag einen Eintrag vom selben Kalendertag des Vorjahres gibt (Farben + Notiz). Die emotionale Belohnung fürs Dranbleiben.
 - **Notiz-Suche** (Monat-Screen): Volltextsuche über alle Notizen aller Monate, Tap springt zum Tag.
@@ -239,7 +240,7 @@ Regelbasiert, kein LLM, alles offline. Regeln und Texte liegen seit V1.1 in eine
 - ✅ Korrelations-Karten („An Tagen mit Sport ist ‚Schlaf' häufiger grün – X % statt Y %")
 - ✅ Themes (Klassik/Rosé/Nachtpapier) + optionale PIN-Sperre
 - ✅ CSV-Export zusätzlich zu JSON
-- ✅ Wochen-Rückblick als teilbares Bild (Canvas)
+- ✅ Wochen-Rückblick als teilbares Bild (Canvas) – seit V2.2 auch für den Monat, alle drei als JPG
 - ✅ Mehr Impulse + saisonale Varianten
 - ✅ Jahresansicht für vergangene Jahre blätterbar
 - Zusätzlich (war nicht im Backlog): Jahresreview + teilbares Jahresbild, „Vor einem Jahr"-Karte, Notiz-Suche, Monatsreview nachholen/bearbeiten, eigene Dialoge, Statistik aus aktiven Themen, Wochentage im Raster, Desktop-Zentrierung
