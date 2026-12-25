@@ -3,7 +3,7 @@
 Ein digitales Bullet Journal in Filzstift-Optik: jeden Tag in unter 30 Sekunden festhalten,
 wie es dir ging und was los war. 100 % lokal, kein Konto, kein Abo, keine Streaks.
 
-Stand **V2.2**: Monat und Jahr als JPG, Jahresrückblick ab 31.12., 23:59 Uhr. Basis ist V2.1.2: Redesign-Runde 1 aus Claude Design umgesetzt – beschriftete Ampel mit
+Stand **V2.3**: Woche und Monat mit Tagen links und Themen oben, Monat und Jahr als JPG, Jahresrückblick ab 31.12., 23:59 Uhr. Basis ist V2.1.2: Redesign-Runde 1 aus Claude Design umgesetzt – beschriftete Ampel mit
 Größenstaffelung, Woche als Einstieg in den Monat, haftender Abschluss, echte leere
 Zustände, Inline-Umbenennen mit Rücknahme statt Systemdialogen, WCAG-AA-Kontraste in
 allen drei Themes. Darunter unverändert V2.0: Monats- und Jahresreviews, Zyklus-Schätzung,

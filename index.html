@@ -365,51 +365,28 @@
   .nav-arrow{width:44px;height:44px;border-radius:50%;background:transparent;
     border:none;font-size:18px;color:var(--ink-soft)}
 
-  /* Woche: sieben gleich breite Spalten, Labelspalte 92 px */
-  .week-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
-    padding:12px;display:flex;flex-direction:column;gap:2px}
-  .week-row{display:flex;align-items:center;height:37px}
-  .week-row.head{height:34px}
-  .w-lab{width:92px;flex:none;box-sizing:border-box;font-family:var(--hand);font-size:13px;
-    border:1.2px solid var(--line-soft);border-radius:999px;padding:1px 9px;
+  /* Woche und Monat: ein Tag ist eine Zeile, die Themen stehen senkrecht
+     darüber. Zwölf Themen passen ohne Wischen in 375 px. Die Kopfzeile
+     haftet, damit auch am 28. noch klar ist, welche Spalte was meint. */
+  .days{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:0 8px 8px}
+  .d-row{display:grid;grid-template-columns:50px repeat(var(--n),minmax(0,1fr));width:100%;
+    height:28px;align-items:center;border-top:1px dashed var(--line)}
+  .d-row.we{background:var(--wkend)}
+  .d-row.today{background:var(--berry-soft)}
+  .d-row:active .sw{transform:rotate(var(--r,0deg)) scale(calc(var(--k,1) * 1.15))}
+  .d-head{position:sticky;top:-20px;z-index:3;height:118px;align-items:end;padding-bottom:7px;
+    border-top:none;background:var(--card);border-radius:var(--radius) var(--radius) 0 0}
+  .d-head span{writing-mode:vertical-rl;transform:rotate(180deg);justify-self:center;
+    max-height:104px;font-family:var(--hand);font-size:14px;line-height:1.2;color:var(--ink);
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .w-day{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;
-    border-radius:10px;border:1.2px solid transparent;padding:2px 0;box-sizing:border-box}
-  .w-day small{font-size:9.5px;font-weight:600;color:var(--ink-soft)}
-  .w-day b{font-size:12px;font-weight:700;color:var(--ink-soft)}
-  .w-day.today{background:var(--berry-soft);border-color:var(--berry)}
-  .w-day.today small,.w-day.today b{color:var(--berry)}
-  .w-cell{flex:1;min-width:0;height:37px;display:flex;align-items:center;justify-content:center}
-  .w-cell .sw{width:20px;height:20px}
-
-  /* Volles Raster kompakt: Labelspalte 84 statt 118 px, Spalten 26 statt 30 px –
-     elf Tage sichtbar statt acht. Getippt wird die ganze Tagesspalte. */
-  .grid-scroller{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
-    border:1px solid var(--line);border-radius:var(--radius);background:var(--card);
-    padding:12px 0 12px 12px;position:relative}
-  .grid-fade{position:absolute;top:0;right:0;bottom:0;width:30px;pointer-events:none;
-    background:linear-gradient(90deg, transparent, var(--card))}
-  .grid{display:grid;grid-auto-rows:30px;align-items:center;min-width:max-content}
-  .g-corner{position:sticky;left:0;background:var(--card);z-index:2;height:24px}
-  .g-day{font-size:10.5px;color:var(--ink-soft);font-weight:700;
-    display:flex;align-items:center;justify-content:center;height:24px;width:100%}
-  .g-day span{min-width:20px;text-align:center;border-radius:8px;padding:2px}
-  .g-day.today{color:var(--berry)}
-  .g-day.today span{background:var(--berry-soft)}
-  .g-label{
-    position:sticky;left:0;z-index:2;background:var(--card);padding-right:6px;
-    display:flex;align-items:center
-  }
-  .g-label span{
-    display:inline-block;max-width:84px;padding:1px 8px;border:1.2px solid var(--line-soft);
-    border-radius:999px;font-family:var(--hand);font-size:12px;line-height:1.3;
-    background:var(--card);white-space:nowrap;overflow:hidden;text-overflow:ellipsis
-  }
-  .g-cell{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
-  .g-cell .sw{width:12px;height:12px}
-  .g-cell:active .sw{transform:rotate(var(--r,0deg)) scale(calc(var(--k,1) * 1.15))}
-  .g-cell.we,.g-day.we{background:var(--wkend)}
-  .g-cell.today-col{background:var(--berry-soft)}
+  .d-day{display:flex;align-items:baseline;padding-left:4px}
+  .d-day small{width:20px;text-align:left;font-size:10.5px;font-weight:700;color:var(--ink-soft)}
+  .d-day b{width:20px;text-align:right;font-size:13px;font-weight:700;color:var(--ink)}
+  .d-row.today .d-day small{color:var(--ink)}
+  .d-cell{display:flex;align-items:center;justify-content:center}
+  .d-cell .sw{width:12px;height:12px}
+  .days.week .d-row:not(.d-head){height:46px}
+  .days.week .d-cell .sw{width:17px;height:17px}
 
   .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--ink-soft);
     align-items:center;padding:0 2px}
@@ -843,18 +820,13 @@
   </div>
   <div id="monthEmpty" class="card empty-state" style="display:none"></div>
   <div id="monthGridWrap">
-    <div id="weekView">
-      <div class="week-card" id="weekGrid"></div>
-    </div>
-    <div id="fullView" style="display:none">
-      <div class="grid-scroller"><div class="grid" id="monthGrid"></div><div class="grid-fade"></div></div>
-    </div>
+    <div class="days" id="dayTable"></div>
     <div class="legend">
       <span><i class="sw v-g" style="--c:var(--m-green)"></i> gut</span>
       <span><i class="sw v-y r1" style="--c:var(--m-yellow)"></i> mittel</span>
       <span><i class="sw v-r r2" style="--c:var(--m-red)"></i> schwer</span>
     </div>
-    <p class="hint" id="monthHint">Tippe einen Tag zum Nachtragen – die ganze Spalte reagiert.</p>
+    <p class="hint" id="monthHint">Tippe einen Tag zum Nachtragen – die ganze Zeile reagiert.</p>
   </div>
 
   <div class="card" id="monthReviewCard" style="margin-top:16px;display:none">
@@ -1052,7 +1024,7 @@
 
 <script>
 /* ═══════════════════════ KONSTANTEN & STATE ═══════════════════════ */
-const APP_VERSION = '2.2.0';
+const APP_VERSION = '2.3.0';
 const KEY = 'frida_v1';
 const SCHEMA_VERSION = 1;
 const COLORS = {green:'var(--m-green)', red:'var(--m-red)', yellow:'var(--m-yellow)', blue:'var(--m-blue)', pink:'var(--m-pink)'};
@@ -1529,6 +1501,9 @@ let draft = {};
 /* Jedes Tippen speichert sofort: Draft in den State schreiben, leere Tage aufräumen */
 function commitDraft(){
   const entry={};
+  /* Markierungen ausgeblendeter oder gelöschter Themen gehören weiter zum Tag */
+  const shown=new Set(activeHabits().map(h=>h.id));
+  for(const [id,v] of Object.entries(S.entries[viewDate]||{})) if(id!=='note' && !shown.has(id)) entry[id]=v;
   activeHabits().forEach(h=>{ if(draft[h.id]) entry[h.id]=draft[h.id] });
   const note=$('#noteInput').value.trim().slice(0,2000); if(note) entry.note=note;
   if(Object.keys(entry).length) S.entries[viewDate]=entry;
@@ -1594,17 +1569,13 @@ function renderForm(){
   $('#noteInput').value = e.note||'';
 }
 
-/* Die Notiz speichert beim Tippen mit (leicht entprellt) */
-let noteTimer=null;
-$('#noteInput').addEventListener('input',()=>{
-  clearTimeout(noteTimer);
-  noteTimer=setTimeout(commitDraft, 400);
-});
+/* Die Notiz speichert bei jedem Anschlag. Nicht verzögern: Ein später Timer
+   träfe nach einem schnellen Tageswechsel den falschen Tag. */
+$('#noteInput').addEventListener('input',commitDraft);
 
 /* „Fertig" speichert nichts mehr (das passiert bei jedem Tipp) –
    es schließt den Tag ab und zeigt Zusammenfassung + Impulse */
 $('#saveEntry').addEventListener('click',()=>{
-  clearTimeout(noteTimer);
   commitDraft();
   if(!S.entries[viewDate]){ toast('Wähl erst etwas aus'); return }
   buzz(12); renderToday(); toast('Festgehalten');
@@ -1959,8 +1930,8 @@ function renderMonthReviewCard(){
 }
 
 /* ═══════════════════════ MONAT ═══════════════════════ */
-/* Ein Tag ist immer über die ganze Spalte erreichbar: jede Zelle und der
-   Datumskopf springen in den Nachtrag. */
+/* Ein Tag ist immer über seine ganze Zeile erreichbar und springt in den
+   Nachtrag. */
 function openDay(k){
   if(k>todayKey()){ toast('Der Tag kommt erst noch'); return }
   viewDate=k; switchTab('today');
@@ -1993,7 +1964,8 @@ function renderMonth(){
   for(let d=1;d<=days;d++) if(S.entries[y+'-'+pad(m+1)+'-'+pad(d)]){ any=true; break }
   $('#monthEmpty').style.display = any?'none':'flex';
   $('#monthGridWrap').style.display = any?'block':'none';
-  $('#rangeNav').style.display = any?'flex':'none';
+  /* Blättern bleibt auch im leeren Monat möglich, sonst säße man am Ersten fest */
+  $('#rangeNav').style.display = Object.keys(S.entries).length?'flex':'none';
   renderShareCard(any);
   if(!any){
     renderEmptyMonth(MONTHS[m]);
@@ -2002,9 +1974,10 @@ function renderMonth(){
     return;
   }
 
-  $('#weekView').style.display = inWeek?'block':'none';
-  $('#fullView').style.display = inWeek?'none':'block';
-  if(inWeek) renderWeekGrid(ws); else renderFullGrid(y,m,days);
+  const keys=[];
+  if(inWeek) for(let i=0;i<7;i++) keys.push(offsetKey(ws,i));
+  else for(let d=1;d<=days;d++) keys.push(y+'-'+pad(m+1)+'-'+pad(d));
+  renderDayTable(keys,inWeek);
 
   renderMonthReviewCard();
   renderNoteHistory();
@@ -2021,81 +1994,30 @@ function renderShareCard(anyInMonth){
   $('#shareRangeBtn').textContent = inWeek ? 'Meine Woche als Bild' : 'Mein Monat als Bild';
 }
 
-/* Woche: sieben Tage ganz sichtbar, große Ziele, Zukunft bleibt leeres Papier */
-function renderWeekGrid(ws){
-  const g=$('#weekGrid'); g.innerHTML='';
-  const tk=todayKey();
-  const keys=[]; for(let i=0;i<7;i++) keys.push(offsetKey(ws,i));
-
-  const head=document.createElement('div'); head.className='week-row head';
-  head.innerHTML='<span class="w-lab" style="border:none"></span>';
+/* Woche und Monat teilen sich eine Tabelle: Tage links, Themen oben.
+   Jede Zeile ist ein einziger Knopf – großes Ziel, und VoiceOver liest
+   einen Satz pro Tag statt zwölf einzelner Zellen. */
+function renderDayTable(keys,inWeek){
+  const t=$('#dayTable'), habits=activeHabits(), tk=todayKey();
+  t.className='days'+(inWeek?' week':'');
+  t.style.setProperty('--n',Math.max(habits.length,1));
+  t.innerHTML='<div class="d-row d-head" aria-hidden="true"><i></i>'+
+    habits.map(h=>`<span>${esc(h.label)}</span>`).join('')+'</div>';
   keys.forEach(k=>{
-    const d=parseKey(k);
-    const b=document.createElement('button');
-    b.className='w-day'+(k===tk?' today':'');
-    b.setAttribute('aria-label','Zum '+d.getDate()+'. '+MONTHS[d.getMonth()]);
-    b.innerHTML=`<small>${WD[d.getDay()]}</small><b>${d.getDate()}</b>`;
-    b.addEventListener('click',()=>openDay(k));
-    head.appendChild(b);
+    const d=parseKey(k), dow=d.getDay(), e=S.entries[k]||{};
+    const set=habits.filter(h=>e[h.id]);
+    const row=document.createElement('button');
+    row.className='d-row'+(dow===0||dow===6?' we':'')+(k===tk?' today':'');
+    row.setAttribute('aria-label',WD[dow]+', '+d.getDate()+'. '+MONTHS[d.getMonth()]+': '+
+      (set.length ? set.map(h=>h.label+(h.type==='scale'&&SCALE_NAMES[e[h.id]]?' '+SCALE_NAMES[e[h.id]]:'')).join(', ') : 'leer'));
+    row.innerHTML=`<span class="d-day"><small>${WD[dow]}</small><b>${d.getDate()}</b></span>`+
+      habits.map(h=>{
+        const v=e[h.id];
+        return '<span class="d-cell">'+(v?`<i class="sw${swClass(h,v)}${radClass(k+h.id)}" style="--c:${habitColor(h,v)};--r:${rot(k+h.id)}"></i>`:'')+'</span>';
+      }).join('');
+    row.addEventListener('click',()=>openDay(k));
+    t.appendChild(row);
   });
-  g.appendChild(head);
-
-  activeHabits().forEach(h=>{
-    const row=document.createElement('div'); row.className='week-row';
-    row.innerHTML=`<span class="w-lab">${esc(h.label)}</span>`;
-    keys.forEach(k=>{
-      const e=S.entries[k]; const val=e?e[h.id]:undefined;
-      const cell=document.createElement('button'); cell.className='w-cell';
-      cell.setAttribute('aria-label',h.label+' am '+parseKey(k).getDate()+'. '+
-        MONTHS[parseKey(k).getMonth()]+(val?', gesetzt':', leer'));
-      if(val) cell.innerHTML=`<i class="sw${swClass(h,val)}${radClass(k+h.id)}" style="--c:${habitColor(h,val)};--r:${rot(k+h.id)}"></i>`;
-      cell.addEventListener('click',()=>openDay(k));
-      row.appendChild(cell);
-    });
-    g.appendChild(row);
-  });
-}
-
-/* Volles Raster kompakt: Labelspalte 84 px, Spalten 26 px – elf Tage sichtbar */
-function renderFullGrid(y,m,days){
-  const g=$('#monthGrid'); g.innerHTML='';
-  g.style.gridTemplateColumns=`84px repeat(${days},26px)`;
-  const tk=todayKey(); const tkParts=tk.split('-');
-  const isThisMonth = (+tkParts[0]===y && +tkParts[1]===m+1);
-
-  g.style.gridTemplateRows='24px';
-  g.insertAdjacentHTML('beforeend','<div class="g-corner"></div>');
-  for(let d=1;d<=days;d++){
-    const today = isThisMonth && +tkParts[2]===d;
-    const dow=new Date(y,m,d).getDay(); const we=dow===0||dow===6;
-    const k=y+'-'+pad(m+1)+'-'+pad(d);
-    const b=document.createElement('button');
-    b.className='g-day'+(today?' today':'')+(we?' we':'');
-    b.setAttribute('aria-label','Zum '+d+'. '+MONTHS[m]);
-    b.innerHTML=`<span>${d}</span>`;
-    b.addEventListener('click',()=>openDay(k));
-    g.appendChild(b);
-  }
-  activeHabits().forEach(h=>{
-    g.insertAdjacentHTML('beforeend',`<div class="g-label"><span>${esc(h.label)}</span></div>`);
-    for(let d=1;d<=days;d++){
-      const k=y+'-'+pad(m+1)+'-'+pad(d);
-      const e=S.entries[k]; const val=e?e[h.id]:undefined;
-      const today = isThisMonth && +tkParts[2]===d;
-      const dow=new Date(y,m,d).getDay(); const we=dow===0||dow===6;
-      const cell=document.createElement('button');
-      cell.className='g-cell'+(we?' we':'')+(today?' today-col':'');
-      cell.setAttribute('aria-label',h.label+' am '+d+'. '+MONTHS[m]+(val?', gesetzt':', leer'));
-      if(val) cell.innerHTML=`<i class="sw${swClass(h,val)}${radClass(k+h.id)}" style="--c:${habitColor(h,val)};--r:${rot(k+h.id)}"></i>`;
-      cell.addEventListener('click',()=>openDay(k));
-      g.appendChild(cell);
-    }
-  });
-  /* Der Monat öffnet bei heute */
-  if(isThisMonth){
-    const sc=$('.grid-scroller');
-    sc.scrollLeft=Math.max(0, 26*(+tkParts[2])-(sc.clientWidth-84)/2-13);
-  }
 }
 
 /* Leerer Monat (1h): ein Satz, ein gedämpftes Beispiel, genau eine Handlung */
@@ -2122,7 +2044,13 @@ function renderEmptyMonth(monthName){
 }
 
 $('#segWeek').addEventListener('click',()=>{ monthMode='week'; weekStart=mondayOf(viewDate); renderMonth() });
-$('#segMonth').addEventListener('click',()=>{ monthMode='month'; renderMonth() });
+$('#segMonth').addEventListener('click',()=>{
+  monthMode='month';
+  /* Eine Woche über den Monatswechsel trägt den alten Monat im Titel –
+     gemeint ist aber der Monat des gewählten Tages */
+  if(weekStart===mondayOf(viewDate)){ const d=parseKey(viewDate); monthCursor={y:d.getFullYear(), m:d.getMonth()} }
+  renderMonth();
+});
 $('#rangePrev').addEventListener('click',()=>{
   if(monthMode==='week') weekStart=offsetKey(weekStart,-7);
   else { monthCursor.m--; if(monthCursor.m<0){monthCursor.m=11;monthCursor.y--} }
@@ -2487,7 +2415,8 @@ function attachDrag(item){
     ev.preventDefault();
     const wrap=item.parentElement;
     item.classList.add('dragging');
-    handle.setPointerCapture(ev.pointerId);
+    /* Auf document lauschen: Das Umhängen im DOM löst jede Pointer-Bindung
+       am Griff, und das Loslassen käme sonst nie an. */
     const move=e=>{
       const y=e.clientY;
       for(const sib of [...wrap.children]){
@@ -2498,16 +2427,16 @@ function attachDrag(item){
       if(wrap.lastElementChild!==item) wrap.appendChild(item);
     };
     const up=()=>{
-      handle.removeEventListener('pointermove',move);
-      handle.removeEventListener('pointerup',up);
-      handle.removeEventListener('pointercancel',up);
+      document.removeEventListener('pointermove',move);
+      document.removeEventListener('pointerup',up);
+      document.removeEventListener('pointercancel',up);
       item.classList.remove('dragging');
       [...wrap.children].forEach((el,i)=>{const h=habitById(el.dataset.id); if(h) h.order=i+1});
       save(); buzz();
     };
-    handle.addEventListener('pointermove',move);
-    handle.addEventListener('pointerup',up);
-    handle.addEventListener('pointercancel',up);
+    document.addEventListener('pointermove',move);
+    document.addEventListener('pointerup',up);
+    document.addEventListener('pointercancel',up);
   });
 }
 
@@ -2776,121 +2705,76 @@ function paintBlob(ctx,x,y,w,h,seed){
 const CANVAS_HAND='"Noteworthy","Bradley Hand","Segoe Print","Comic Sans MS",cursive';
 const CANVAS_UI='-apple-system,"Helvetica Neue",Arial,sans-serif';
 
-function buildWeekCanvas(){
-  const W=1080,H=1080;
-  const c=document.createElement('canvas'); c.width=W; c.height=H;
-  const ctx=c.getContext('2d');
-  paintPaper(ctx,W,H);
-  const ink=cssColor('--ink'), soft=cssColor('--ink-soft'), line=cssColor('--line');
-  const tk=todayKey();
-  const days=[]; for(let o=-6;o<=0;o++) days.push(offsetKey(tk,o));
-  const d0=parseKey(days[0]), d6=parseKey(days[6]);
-  ctx.fillStyle=ink; ctx.font='700 72px '+CANVAS_HAND;
-  ctx.fillText('Meine Woche',70,128);
-  ctx.fillStyle=soft; ctx.font='600 32px '+CANVAS_UI;
-  const range=d0.getDate()+'. '+(d0.getMonth()!==d6.getMonth()?MONTHS[d0.getMonth()]+' ':'')+
-    '– '+d6.getDate()+'. '+MONTHS[d6.getMonth()]+' '+d6.getFullYear();
-  ctx.fillText(range,72,178);
-  const habits=activeHabits().slice(0,12);
-  const top=290, left=70, labelW=300;
-  const colW=(W-140-labelW)/7;
-  const rowH=Math.min(64,(H-top-110)/Math.max(habits.length,1));
-  ctx.textAlign='center';
-  days.forEach((k,i)=>{
-    const d=parseKey(k);
-    const x=left+labelW+i*colW+colW/2;
-    ctx.fillStyle=soft; ctx.font='700 24px '+CANVAS_UI;
-    ctx.fillText(WD[d.getDay()].toUpperCase(),x,top-52);
-    ctx.fillStyle=ink; ctx.font='700 32px '+CANVAS_HAND;
-    ctx.fillText(String(d.getDate()),x,top-16);
-  });
-  ctx.textAlign='left';
-  habits.forEach((h,ri)=>{
-    const y=top+ri*rowH;
-    if(ri>0){
-      ctx.strokeStyle=line; ctx.lineWidth=1; ctx.setLineDash([2,7]);
-      ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(W-70,y); ctx.stroke();
-      ctx.setLineDash([]);
-    }
-    ctx.fillStyle=ink; ctx.font='400 30px '+CANVAS_HAND;
-    let lb=h.label;
-    while(ctx.measureText(lb).width>labelW-30 && lb.length>2) lb=lb.slice(0,-1);
-    if(lb!==h.label) lb=lb.trimEnd()+'…';
-    ctx.fillText(lb,left,y+rowH/2+11);
-    days.forEach((k,i)=>{
-      const e=S.entries[k]; const v=e?e[h.id]:undefined; if(!v) return;
-      ctx.fillStyle=canvasMarkerColor(h,v);
-      const w=Math.min(colW*.6,58), hh=w*.76;
-      paintBlob(ctx,left+labelW+i*colW+(colW-w)/2,y+(rowH-hh)/2,w,hh,k+h.id);
-    });
-  });
-  ctx.fillStyle=soft; ctx.font='700 34px '+CANVAS_HAND; ctx.textAlign='center';
-  ctx.fillText('Frida · dein Jahr in Farbe',W/2,H-52);
-  ctx.textAlign='left';
-  return c;
-}
-
-/* Monat: 31 Spalten nebeneinander wären am Handy nur Punkte. Deshalb zwei
-   Monatshälften untereinander, jede gebaut wie „Meine Woche". Die Höhe
-   wächst mit der Zahl der Themen, damit keins wegfällt. */
-function buildMonthCanvas(y,m){
+/* Woche und Monat: Tage links, Themen senkrecht oben, wie in der App.
+   Der Monat bleibt so ein einziger Block, und kein Thema fällt weg. */
+function buildDaysCanvas(title,sub,keys,rowH,blob,stats){
   const habits=activeHabits(), n=Math.max(habits.length,1);
-  const W=1080, left=70, labelW=226, cols=16, colW=(W-2*left-labelW)/cols;
-  const top=236, headH=74, gap=44, foot=150;
-  const rowH=Math.max(42,Math.min(60,(1080-top-2*headH-gap-foot)/(2*n)));
-  const H=Math.max(1080,Math.ceil(top+2*(headH+n*rowH)+gap+foot));
+  const W=1080, left=70, dayW=126, colW=Math.min(160,(W-2*left-dayW)/n);
+  const headH=214, top=216+headH, right=left+dayW+n*colW;
+  const H=Math.max(1080,top+keys.length*rowH+(stats?160:120));
   const c=document.createElement('canvas'); c.width=W; c.height=H;
   const ctx=c.getContext('2d');
   paintPaper(ctx,W,H);
   const ink=cssColor('--ink'), soft=cssColor('--ink-soft'), line=cssColor('--line'), wkend=cssColor('--wkend');
   ctx.fillStyle=ink; ctx.font='700 72px '+CANVAS_HAND;
-  ctx.fillText('Mein Monat',70,128);
+  ctx.fillText(title,70,128);
   ctx.fillStyle=soft; ctx.font='600 32px '+CANVAS_UI;
-  ctx.fillText(MONTHS[m]+' '+y,72,178);
-  const dim=new Date(y,m+1,0).getDate();
+  ctx.fillText(sub,72,178);
+
+  ctx.fillStyle=ink; ctx.font='400 30px '+CANVAS_HAND;
+  habits.forEach((h,i)=>{
+    let lb=h.label;
+    while(ctx.measureText(lb).width>headH-26 && lb.length>2) lb=lb.slice(0,-1);
+    if(lb!==h.label) lb=lb.trimEnd()+'…';
+    ctx.save();
+    ctx.translate(left+dayW+i*colW+colW/2+10,top-16); ctx.rotate(-Math.PI/2);
+    ctx.fillText(lb,0,0);
+    ctx.restore();
+  });
+
   /* Zweiter Kanal neben der Farbe: gleiche Größenstaffel wie .sw.v-g/-y/-r */
-  const size={g:1.28,y:1,r:.76};
-  [[1,16],[17,dim]].forEach(([from,to],bi)=>{
-    const y0=top+bi*(headH+n*rowH+gap), rows=y0+headH;
-    for(let d=from;d<=to;d++){
-      const x=left+labelW+(d-from)*colW, dow=new Date(y,m,d).getDay();
-      if(dow===0||dow===6){ ctx.fillStyle=wkend; ctx.fillRect(x,y0,colW,headH+habits.length*rowH) }
-      ctx.textAlign='center';
-      ctx.fillStyle=soft; ctx.font='700 18px '+CANVAS_UI;
-      ctx.fillText(WD[dow].toUpperCase(),x+colW/2,y0+26);
-      ctx.fillStyle=ink; ctx.font='700 26px '+CANVAS_HAND;
-      ctx.fillText(String(d),x+colW/2,y0+58);
-    }
+  const size={g:1.28,y:1,r:.76}, bw=Math.min(blob,colW*.72);
+  keys.forEach((k,ri)=>{
+    const d=parseKey(k), dow=d.getDay(), y=top+ri*rowH, mid=y+rowH/2;
+    if(dow===0||dow===6){ ctx.fillStyle=wkend; ctx.fillRect(left-14,y,right-left+28,rowH) }
+    ctx.strokeStyle=line; ctx.lineWidth=1; ctx.setLineDash([2,7]);
+    ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(right,y); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=soft; ctx.font='700 20px '+CANVAS_UI;
+    ctx.fillText(WD[dow].toUpperCase(),left,mid+7);
+    ctx.textAlign='right';
+    ctx.fillStyle=ink; ctx.font='700 '+Math.min(34,Math.round(rowH*.76))+'px '+CANVAS_HAND;
+    ctx.fillText(String(d.getDate()),left+82,mid+10);
     ctx.textAlign='left';
-    habits.forEach((h,ri)=>{
-      const yy=rows+ri*rowH;
-      if(ri>0){
-        ctx.strokeStyle=line; ctx.lineWidth=1; ctx.setLineDash([2,7]);
-        ctx.beginPath(); ctx.moveTo(left,yy); ctx.lineTo(W-left,yy); ctx.stroke();
-        ctx.setLineDash([]);
-      }
-      ctx.fillStyle=ink; ctx.font='400 27px '+CANVAS_HAND;
-      let lb=h.label;
-      while(ctx.measureText(lb).width>labelW-18 && lb.length>2) lb=lb.slice(0,-1);
-      if(lb!==h.label) lb=lb.trimEnd()+'…';
-      ctx.fillText(lb,left,yy+rowH/2+10);
-      for(let d=from;d<=to;d++){
-        const k=y+'-'+pad(m+1)+'-'+pad(d);
-        const e=S.entries[k]; const v=e?e[h.id]:undefined; if(!v) continue;
-        ctx.fillStyle=canvasMarkerColor(h,v);
-        const w=27*(h.type==='scale'?size[v]||1:1), hh=w*.82;
-        paintBlob(ctx,left+labelW+(d-from)*colW+(colW-w)/2,yy+(rowH-hh)/2,w,hh,k+h.id);
-      }
+    const e=S.entries[k]; if(!e) return;
+    habits.forEach((h,i)=>{
+      const v=e[h.id]; if(!v) return;
+      const w=bw*(h.type==='scale'?size[v]||1:1), hh=w*.8;
+      ctx.fillStyle=canvasMarkerColor(h,v);
+      paintBlob(ctx,left+dayW+i*colW+(colW-w)/2,mid-hh/2,w,hh,k+h.id);
     });
   });
-  const s=monthSummary(y,m);
-  ctx.textAlign='center';
-  ctx.fillStyle=soft; ctx.font='600 28px '+CANVAS_UI;
-  ctx.fillText(s.logged+(s.logged===1?' Tag':' Tage')+' festgehalten · '+s.gruen+'× grün',W/2,H-96);
+
+  ctx.textAlign='center'; ctx.fillStyle=soft;
+  if(stats){ ctx.font='600 28px '+CANVAS_UI; ctx.fillText(stats,W/2,H-96) }
   ctx.font='700 34px '+CANVAS_HAND;
   ctx.fillText('Frida · dein Jahr in Farbe',W/2,H-48);
   ctx.textAlign='left';
   return c;
+}
+function buildWeekCanvas(){
+  const keys=[]; for(let o=-6;o<=0;o++) keys.push(offsetKey(todayKey(),o));
+  const a=parseKey(keys[0]), b=parseKey(keys[6]);
+  const range=a.getDate()+'. '+(a.getMonth()!==b.getMonth()?MONTHS[a.getMonth()]+' ':'')+
+    '– '+b.getDate()+'. '+MONTHS[b.getMonth()]+' '+b.getFullYear();
+  return buildDaysCanvas('Meine Woche',range,keys,74,44,'');
+}
+function buildMonthCanvas(y,m){
+  const keys=[], days=new Date(y,m+1,0).getDate();
+  for(let d=1;d<=days;d++) keys.push(y+'-'+pad(m+1)+'-'+pad(d));
+  const s=monthSummary(y,m);
+  return buildDaysCanvas('Mein Monat',MONTHS[m]+' '+y,keys,40,29,
+    s.logged+(s.logged===1?' Tag':' Tage')+' festgehalten · '+s.gruen+'× grün');
 }
 
 function buildYearCanvas(y){
@@ -3044,8 +2928,14 @@ function buildRecapCanvas(y){
 
 async function shareCanvas(canvas,filename){
   /* JPG statt PNG: im iOS-Teilen-Blatt legt „Bild sichern" es in die Fotos */
-  const blob=await new Promise(res=>canvas.toBlob(res,'image/jpeg',.93));
-  if(!blob){ toast('Bild konnte nicht erstellt werden'); return }
+  /* toDataURL statt toBlob: toBlob kam im Test vereinzelt nie zurück, der Knopf
+     blieb dann stumm. Synchron zählt der Tipp auch sicher noch fürs Teilen-Blatt. */
+  let blob;
+  try{
+    const bin=atob(canvas.toDataURL('image/jpeg',.93).split(',')[1]);
+    if(!bin) throw 0;
+    blob=new Blob([Uint8Array.from(bin,ch=>ch.charCodeAt(0))],{type:'image/jpeg'});
+  }catch(e){ toast('Bild konnte nicht erstellt werden'); return }
   const ok=await shareOrDownload(filename,'image/jpeg',blob);
   if(ok) toast('Bild ist unterwegs');
 }
